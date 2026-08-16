@@ -1,0 +1,662 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #6f9ba6;
+}
+
+/* .justify-between {
+  justify-content: space-between;
+} */
+/* .w-100 {
+  width: 100%;
+} */
+.world {
+  min-height: calc(98vw * (1 / 3));
+  position: relative;
+  margin-left: 1vw;
+  margin-right: 1vw;
+}
+
+.checkboxHide {
+  display: none;
+}
+.rowBoxes {
+  display: flex;
+  gap: 4vw;
+  padding: 2vw;
+}
+.dragCheck {
+  width: 4vw;
+  height: 4vw;
+  position: absolute;
+  overflow: hidden;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+}
+
+.tile {
+  position: absolute;
+  width: calc(100% / 7);
+  height: auto;
+  transform: translate(-50%);
+}
+
+.farAtGate {
+  position: absolute;
+  width: 20vw;
+  height: 20vw;
+  overflow: hidden;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition:
+    top 600ms linear,
+    left 600ms linear,
+    opacity 700ms linear;
+  animation: farWobbleY 15s infinite alternate;
+}
+
+@keyframes farWobbleY {
+  0% {
+    transform: translateY(0);
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateY(-3vw);
+    transform: translateX(1.5vw);
+  }
+  50% {
+    transform: translateY(1vw);
+    transform: translateX(0 vw);
+  }
+  75% {
+    transform: translateY(1vw);
+    transform: translateX(-1vw);
+  }
+  100% {
+    transform: translateY(0);
+    transform: translateX(0);
+  }
+}
+
+.farFloat {
+  animation: farFloatSway 2s ease-in-out forwards;
+}
+
+@keyframes farFloatSway {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(-2vw) translateX(1vw);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-1vw) translateX(0.5vw);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-3vw) translateX(2vw);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-10vw) translateX(5vw);
+    opacity: 0;
+  }
+}
+
+/*.crok {
+  width: calc(100% / 14);
+  height: auto;
+  position: absolute;
+  
+  z-index: 90;
+  transition:
+    top 600ms linear,
+    left 600ms linear,
+    opacity 600ms linear;
+}*/
+.crokNormal {
+  width: 8vw;
+  height: 8vw;
+  position: absolute;
+  overflow: hidden;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition:
+    top 125ms linear,
+    left 125ms linear,
+    opacity 125ms linear;
+}
+.crokNewRipple {
+  width: 8vw;
+  height: 8vw;
+  position: absolute;
+  overflow: hidden;
+  background-size: 100% 300%;
+  background-repeat: no-repeat;
+  background-position: 0% 0%;
+  transition:
+    top 125ms linear,
+    left 125ms linear,
+    opacity 125ms linear;
+  animation: ripple 500ms steps(3) infinite;
+}
+
+@keyframes ripple {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 0% 150%;
+    /* 114.28 = 8/7*100% */
+    /* 150 = 3/2*100% */
+  }
+}
+
+.crokNew {
+  width: 8vw;
+  height: 8vw;
+  position: absolute;
+  overflow: hidden;
+  background-size: 200% 1000%;
+  background-repeat: no-repeat;
+}
+
+.crokNew.normal {
+  background-position: 0% 0%;
+  transition:
+    top 125ms linear,
+    left 125ms linear,
+    opacity 125ms linear;
+}
+.crokNew.appear {
+  background-position: 100% 0%;
+  /* animation-delay: 700ms; */
+  /* animation-duration: 700ms; */
+  opacity: 0;
+  animation: crok-appear 1000ms steps(10) forwards;
+}
+@keyframes crok-appear {
+  from {
+    background-position: 100% 0%;
+    opacity: 1;
+  }
+  to {
+    background-position: 100% 111.11%;
+    opacity: 1;
+  }
+}
+.crokNew.disappear {
+  animation: crok-disappear 1000ms steps(10) forwards;
+}
+
+@keyframes crok-disappear {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 0% 111.11%;
+    /* 114.28 = 8/7*100% */
+  }
+}
+
+.dragon {
+  width: calc(100% / 14);
+  height: auto;
+  position: absolute;
+  /* transform: translate(-50%); */
+  /*  */
+  transition:
+    top 700ms linear,
+    left 700ms linear,
+    opacity 700ms linear;
+}
+
+.dragonNew {
+  width: 8vw;
+  height: 8vw;
+  position: absolute;
+  overflow: hidden;
+  background-size: 200% 800%;
+  background-repeat: no-repeat;
+}
+.dragonNew.normal {
+  background-position: 0% 0%;
+  transition:
+    top 700ms linear,
+    left 700ms linear,
+    opacity 700ms linear;
+}
+.dragonNew.appear {
+  background-position: 100% 0%;
+  /* animation-delay: 700ms; */
+  /* animation-duration: 700ms; */
+  opacity: 0;
+  animation: dragon-appear 700ms steps(8) 700ms forwards;
+}
+@keyframes dragon-appear {
+  from {
+    background-position: 100% 0%;
+    opacity: 1;
+  }
+  to {
+    background-position: 100% 114.28%;
+    opacity: 1;
+  }
+}
+.dragonNew.disappear {
+  animation: dragon-disappear 700ms steps(8) forwards;
+}
+
+@keyframes dragon-disappear {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 0% 114.28%;
+    /* 114.28 = 8/7*100% */
+  }
+}
+
+.redDot {
+  width: 3vw;
+  height: 3vw;
+  position: absolute;
+  background-color: #cb1100;
+  border-radius: 100%;
+  animation: disappearDot 700ms forwards;
+}
+@keyframes disappearDot {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.dragonDrops {
+  width: 8vw;
+  height: 8vw;
+  position: absolute;
+  overflow: hidden;
+  background-size: 200% 800%;
+  background-repeat: no-repeat;
+}
+
+.dragonDrops.lt {
+  background-position: 100% 0%;
+  animation: dragon-drops-lt 700ms steps(8) forwards;
+}
+@keyframes dragon-drops-lt {
+  from {
+    background-position: 100% 0%;
+  }
+  to {
+    background-position: 100% 114.28%;
+    /* 114.28 = 8/7*100% */
+  }
+}
+
+.dragonDrops.rt {
+  background-position: 0% 0%;
+  animation: dragon-drops-rt 700ms steps(8) forwards;
+}
+@keyframes dragon-drops-rt {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 0% 114.28%;
+    /* 114.28 = 8/7*100% */
+  }
+}
+
+/* .characterContainer {
+  width: calc(100% / 14);
+  height: auto;
+} */
+
+.groundButton {
+  position: absolute;
+  width: 4vw;
+  height: 4vw;
+  overflow: hidden;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+}
+.groundButton.dragons {
+  background-position: 0% 0%;
+}
+
+.groundButton.dragons.on {
+  background-position: 0% 100%;
+}
+.groundButton.croks {
+  background-position: 100% 0%;
+}
+
+.groundButton.croks.on {
+  background-position: 100% 100%;
+}
+
+.groundButton.sampleSelect {
+  background-position: 100% 0%;
+}
+
+.groundButton.sampleSelect.on {
+  background-position: 100% 100%;
+}
+
+.groundButton.getRecord {
+  background-position: 0% 0%;
+}
+
+.groundButton.getRecord.on {
+  background-position: 0% 100%;
+}
+
+.buttonStart {
+  position: absolute;
+  width: 18vw;
+  height: 9vw;
+  z-index: 555;
+  overflow: hidden;
+  background-size: 100% 200%;
+  background-repeat: no-repeat;
+}
+
+.controlButtons {
+  position: absolute;
+  width: 8vw;
+  height: 8vw;
+  z-index: 575;
+  overflow: hidden;
+  background-size: 200% 400%;
+  background-repeat: no-repeat;
+  /* background-size: cover; */
+  /* transition: background-image 0.3s ease-in-out; */
+}
+.controlButtons.left {
+  background-position: 0% 0%;
+}
+.controlButtons.left:hover {
+  background-position: 100% 0%;
+}
+.controlButtons.up {
+  background-position: 0% 33%;
+}
+.controlButtons.up:hover {
+  background-position: 100% 33%;
+}
+.controlButtons.down {
+  background-position: 0% 66%;
+}
+.controlButtons.down:hover {
+  background-position: 100% 66%;
+}
+.controlButtons.right {
+  background-position: 0% 100%;
+}
+.controlButtons.right:hover {
+  background-position: 100% 100%;
+}
+
+.character {
+  width: 4vw;
+  height: 4vw;
+  position: absolute;
+  transition:
+    top 600ms linear,
+    left 600ms linear,
+    opacity 350ms linear;
+  overflow: hidden;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+}
+.character.fw {
+  background-position: 0% 0%;
+}
+.character.rt {
+  background-position: 33.33% 0%;
+}
+.character.bw {
+  background-position: 66.66% 0%;
+}
+.character.lt {
+  background-position: 100% 0%;
+}
+
+.character.fw.jump {
+  background-position: 0% 66.66%;
+}
+.character.rt.jump {
+  background-position: 33.33% 66.66%;
+}
+.character.bw.jump {
+  background-position: 66.66% 66.66%;
+}
+.character.lt.jump {
+  background-position: 100% 66.66%;
+}
+
+.characterShadow {
+  width: 4vw;
+  height: 4vw;
+  position: absolute;
+  transition:
+    top 600ms linear,
+    left 600ms linear,
+    opacity 350ms linear;
+  overflow: hidden;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+}
+.characterShadow.fw {
+  background-position: 0% 0%;
+}
+.characterShadow.rt {
+  background-position: 100% 0%;
+}
+.characterShadow.bw {
+  background-position: 0% 100%;
+}
+.characterShadow.lt {
+  background-position: 100% 100%;
+}
+
+.characterSS.anim {
+  width: 4vw;
+  height: 4vw;
+  position: absolute;
+  transition:
+    top 600ms linear,
+    left 600ms linear,
+    opacity 350ms linear;
+  overflow: hidden;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+}
+.characterSS.fw.anim {
+  background-position: 0% 0%;
+  animation: walk-fw 600ms steps(4) infinite;
+}
+@keyframes walk-fw {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 0% 133%;
+  }
+}
+.characterSS.rt.anim {
+  /* transform: translate(128px 0px); */
+  background-position: 33.33% 0%;
+  animation: walk-rt 600ms steps(4) infinite;
+}
+
+@keyframes walk-rt {
+  from {
+    background-position: 33.33% 0%;
+  }
+  to {
+    background-position: 33.33% 133%;
+  }
+}
+.characterSS.bw.anim {
+  background-position: 66.66% 0%;
+  animation: walk-bw 600ms steps(4) infinite;
+}
+
+@keyframes walk-bw {
+  from {
+    background-position: 66.66% 0%;
+  }
+  to {
+    background-position: 66.66% 133%;
+  }
+}
+
+/* Left facing - Column 4, Rows 1-4 (walk cycle) */
+.characterSS.lt.anim {
+  background-position: 100% 0%;
+  animation: walk-lt 600ms steps(4) infinite;
+}
+
+@keyframes walk-lt {
+  from {
+    background-position: 100% 0%;
+  }
+  to {
+    background-position: 100% 133%;
+  }
+}
+
+.ghost {
+  width: 4vw; /* 6% of viewport width */
+  height: 4vw;
+  position: absolute;
+  /* background-color: rgba(255, 0, 0, 0.7); */
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  animation: death 600ms steps(4) infinite;
+}
+
+@keyframes death {
+  from {
+    background-position: 0% 33.33%;
+  }
+  to {
+    background-position: 133% 33.33%;
+  }
+}
+
+.drowner {
+  width: 4vw; /* 6% of viewport width */
+  height: 8vw;
+  position: absolute;
+  transform: translateY(-1vw);
+  background-color: #6f9ba6;
+  background-size: 100% 1600%;
+  background-repeat: no-repeat;
+  animation: drowning 1200ms steps(16) infinite;
+}
+
+@keyframes drowning {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 0% 105%;
+  }
+}
+
+.waterSplash {
+  width: 4vw; /* 6% of viewport width */
+  height: 4vw;
+  position: absolute;
+  transform: translateY(1vw);
+
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  animation: water-sp 350ms steps(4) infinite;
+}
+
+@keyframes water-sp {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 133% 0%;
+  }
+}
+
+.debugCoords {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.7);
+  color: #00ff00;
+  font-family: monospace;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 200;
+  white-space: nowrap;
+}
+
+.start-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #6f9ba6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.start-screen-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-start-centered {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-start-centered .buttonStart {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+}
+
+.recordComponent {
+  position: absolute;
+  overflow: visible;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.recordComponent:hover {
+  filter: brightness(1.15);
+}
+
+.recordSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}

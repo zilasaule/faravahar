@@ -1,0 +1,384 @@
+@import "tailwindcss";
+
+@theme {
+  --background-image-gradientBG: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0),
+    rgba(0, 0, 0, 0.64)
+  );
+  --background-image-mainBG: url("./assets/750-625.png");
+  --animate-fade-in-scale: fade-in-scale 0.3s ease-out;
+  @keyframes fade-in-scale {
+    0% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+*:focus {
+  outline: none;
+}
+
+/* @font-face {
+  font-family: "ZSFont";
+  src: url(/assets/fonts/Zsgenerator-Regular.otf);
+}
+
+@font-face {
+  font-family: "ZSFontBold";
+  src: url(/assets/fonts/Zsgenbold.otf);
+} */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: linear-gradient(180deg, #fbffee -50%, #fff2f2 25%, #c5ffff 150%);
+
+  font-family: "ZSFont";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* #canvas1 {
+  z-index: 11;
+  border: 10px solid rgb(255, 213, 0);
+  position: absolute;
+  height: 500px;
+  width: 500px;
+ 
+  top: 50%;
+  left:50%;
+  transform: translate(-50%, -50%);
+} */
+
+.game-container {
+  z-index: 10;
+  position: relative;
+  width: 1500px;
+  height: 1250px;
+  background: url(/assets/1500-1250.png) no-repeat no-repeat;
+  transform: scale(0.5);
+  opacity: 0.9;
+  /* image-rendering: pixelated; */
+  /* top: 50%;
+    left:50%;
+    transform: translate(-50%, -50%); */
+}
+
+.player-info {
+  position: fixed;
+  cursor: move;
+  z-index: 12;
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* padding: 1em; */
+  display: flex;
+  /* gap: 0.5em; */
+  /* align-items: flex-end; */
+}
+
+/* label {
+    
+    display: block;
+    font-family: 'ZSFontBold';
+    
+} */
+
+button {
+  border: none;
+  font-family: "ZSFont";
+  font-size: 20px;
+  height: 24px;
+  outline: none;
+}
+
+#player-name-bg {
+  background: url(assets/57975FRAME1.png) no-repeat no-repeat;
+  scale: 0.5;
+  height: 75px;
+  width: 579px;
+}
+
+#player-name {
+  position: relative;
+  background: none;
+  text-align: left;
+  text-indent: 20px;
+  font-size: 40px;
+  top: 12px;
+  height: 50px;
+  width: 579px;
+  /* padding-left: 0.5em; */
+  /* outline: 5px; */
+  font-family: "ZSFont";
+  border: 0px;
+}
+
+#player-enter-name {
+  height: 100px;
+  width: 100px;
+  scale: 0.5;
+  background: url(assets/100100Enter.png) no-repeat no-repeat;
+}
+
+#audio-toggle {
+  height: 100px;
+  width: 100px;
+  scale: 0.5;
+  background: url(assets/100100soundOn.png) no-repeat no-repeat;
+}
+
+textarea:focus,
+input [type="text"]:focus {
+  outline: none;
+  border-color: #ffff00;
+}
+
+button {
+  padding-left: 00.5em;
+  padding-right: 00.5em;
+  background: #ffffae;
+  border: none;
+  /* border-bottom: 2px solid #8e8e46; */
+  cursor: pointer;
+}
+button:active {
+  position: relative;
+  top: 1px;
+}
+
+#enterButton_sprite {
+  position: fixed;
+  cursor: move;
+  width: 100px;
+  height: 100px;
+
+  z-index: 11;
+  scale: 0.5;
+  background: url(assets/100100Enter.png);
+}
+
+.Arrow {
+  /* top: 50%;
+  left:50%;
+  transform: translate(-50%, -50%); */
+  position: fixed;
+  cursor: move;
+  width: 100px;
+  height: 100px;
+
+  z-index: 11;
+  scale: 0.5;
+}
+
+#ar-up {
+  top: 42.5%;
+  left: 50%;
+  background: url(assets/100100arrowU.png);
+}
+
+#ar-left {
+  top: 50%;
+  left: 45%;
+  background: url(assets/100100arrowL.png);
+}
+
+#ar-right {
+  top: 50%;
+  left: 55%;
+  background: url(assets/100100arrowR.png);
+}
+
+#ar-down {
+  top: 57.5%;
+  left: 50%;
+  background: url(assets/100100arrowD.png);
+}
+
+/*Characters */
+.grid-cell {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+}
+
+.Character {
+  transition: transform 0.4s;
+}
+.Character.you {
+  z-index: 1;
+}
+.Character.you .Character_you-arrow {
+  display: block;
+}
+.Character_you-arrow {
+  display: none;
+  position: absolute;
+  top: -120px;
+  left: -100px;
+  width: 300px;
+  height: 168px;
+  background: url(/assets/300168far01.png) no-repeat no-repeat;
+}
+
+.Character_sprite {
+  /* overflow: hidden; */
+  left: -100px;
+  top: -20px;
+  width: 300px;
+  height: 168px;
+  transform: scale(1);
+  background: url(/assets/300168far02.png) no-repeat no-repeat;
+  animation: chFloat 1.2s linear infinite alternate-reverse;
+}
+
+@keyframes chFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(8px);
+  }
+}
+
+.Character_shadow {
+  left: -100px;
+  width: 300px;
+  height: 168px;
+  background: url(/assets/300168far02SH.png) no-repeat no-repeat;
+  /* animation: chFloat 1.8s linear infinite alternate-reverse; */
+}
+
+.Character_splash {
+  left: -50px;
+  width: 200px;
+  height: 200px;
+  background: url(/assets/expl2200.png);
+  animation: sprite 1s steps(11);
+  /* animation-fill-mode: forwards; */
+}
+@keyframes sprite {
+  from {
+    background-position: 2200px;
+  }
+  to {
+    background-position: 0px;
+  }
+}
+/* .Character[data-direction="right"] .Character_sprite {
+background-position-x: 16px;
+  } */
+
+.Character[data-color="red"] .Character_sprite {
+  background: url(/assets/300168far03.png) no-repeat no-repeat;
+}
+.Character[data-color="red"] .Character_name-container {
+  background: #dc0755;
+}
+.Character[data-color="red"] .Character_shadow {
+  background: url(/assets/300168far03SH.png) no-repeat no-repeat;
+}
+
+.Character[data-color="orange"] .Character_sprite {
+  background: url(/assets/300168far04.png) no-repeat no-repeat;
+}
+.Character[data-color="orange"] .Character_name-container {
+  background: #e46b00;
+}
+.Character[data-color="orange"] .Character_shadow {
+  background: url(/assets/300168far04SH.png) no-repeat no-repeat;
+}
+
+.Character[data-color="yellow"] .Character_sprite {
+  background: url(/assets/300168far05.png) no-repeat no-repeat;
+}
+.Character[data-color="yellow"] .Character_name-container {
+  background: #b09c04;
+}
+.Character[data-color="yellow"] .Character_shadow {
+  background: url(/assets/300168far05SH.png) no-repeat no-repeat;
+}
+
+.Character[data-color="green"] .Character_sprite {
+  background: url(/assets/300168far06.png) no-repeat no-repeat;
+}
+.Character[data-color="green"] .Character_name-container {
+  background: #079442;
+}
+.Character[data-color="green"] .Character_shadow {
+  background: url(/assets/300168far06SH.png) no-repeat no-repeat;
+}
+
+.Character[data-color="purple"] .Character_sprite {
+  background: url(/assets/300168far07.png) no-repeat no-repeat;
+}
+.Character[data-color="purple"] .Character_name-container {
+  background: #0485b0;
+}
+.Character[data-color="purple"] .Character_shadow {
+  background: url(/assets/300168far07SH.png) no-repeat no-repeat;
+}
+
+.Character_name-container {
+  position: absolute;
+  top: -84px;
+  left: -100px;
+  font-size: 40px;
+  padding: 5px 10px 5px;
+  border-radius: 3px;
+  background: #0485b0;
+  color: white;
+  /* font-weight: bold; */
+  /* text-transform: uppercase; */
+  white-space: nowrap;
+}
+
+.Character_coins {
+  margin-left: 1px;
+  color: #ffff00;
+}
+
+/* coins */
+.Coin_sprite {
+  width: 100px;
+  height: 168px;
+  /* left: -50px; */
+  /* background: url(/images/100168egg01.png) no-repeat no-repeat; */
+  animation: coinFloat 1.4s linear infinite alternate-reverse;
+}
+@keyframes coinFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+
+.Coin_shadow {
+  width: 100px;
+  height: 168px;
+  /* top: 84px; */
+  background: url(/assets/100168egg01SH.png) no-repeat no-repeat;
+}
+
+.Coin_splash {
+  left: -50px;
+  width: 200px;
+  height: 200px;
+  background: url(/assets/expl2200.png);
+  animation: sprite 1s steps(11);
+}
