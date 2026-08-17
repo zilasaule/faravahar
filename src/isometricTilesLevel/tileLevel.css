@@ -367,6 +367,10 @@ body {
   overflow: hidden;
   background-size: 100% 200%;
   background-repeat: no-repeat;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .controlButtons {
@@ -377,6 +381,10 @@ body {
   overflow: hidden;
   background-size: 200% 400%;
   background-repeat: no-repeat;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   /* background-size: cover; */
   /* transition: background-image 0.3s ease-in-out; */
 }
@@ -647,6 +655,10 @@ body {
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
+  transition:
+    top 600ms linear,
+    left 600ms linear,
+    opacity 350ms linear;
 }
 
 .recordComponent:hover {

@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { useAtom } from 'jotai';
 import { charAtom, crokSound, gameOverState, samplePatternAtom, splashSound, type SoundData } from './isometricTypes';
 import { farButton } from "./images.ts";
 import * as Tone from 'tone';
+import useDraggable from "../hooks/useDraggable";
 
 import startSound  from "../assets/isometric/sound/s001StartSound.wav";
 
@@ -34,9 +35,10 @@ const POOL_SIZE = 5;
 function buttonStart({ onStart }: { onStart?: () => void }) {
   const [, setChar] = useAtom(charAtom);
   const [, setGameOver] = useAtom(gameOverState);
-  const [position, setPosition] = useState({ x: 350, y: 250 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const { position, isDragging, componentRef, handleMouseDown, handleTouchStart } = useDraggable({
+    initialPosition: { x: 350, y: 250 },
+    offsetMode: 'position',
+  });
   const [soundQueue, setSoundQueue] = useAtom<SoundData[]>(splashSound);
   const [crokQueue, setCrokQueue] = useAtom<SoundData[]>(crokSound);
   const [samplePattern, setSamplePattern] = useAtom(samplePatternAtom);
@@ -77,15 +79,6 @@ const pitch = 0;
     'drown-s3': drownSoundD,
   };
 
-  //----------------------------------------------
-  const buttonRef = useRef(null);
-  
-
-  interface EType {
-    clientX: number; 
-    clientY: number; 
-    preventDefault: () => void;
-  }
 //-----------------------------------------------------------  init players
   
   useEffect(() => {
@@ -306,28 +299,6 @@ useEffect(() => {
 
 
 
-  const handleMouseDown = (e: EType) => {
-    setIsDragging(true);
-    setDragStart({
-      x: e.clientX - position.x,
-      y: e.clientY - position.y
-    });
-    e.preventDefault();
-  };
-
-  const handleMouseMove = (e: EType) => {
-    if (isDragging) {
-      setPosition({
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
   const handleSpawnCharacter = () => {
     if (!isDragging) {
       setChar({
@@ -355,18 +326,6 @@ useEffect(() => {
     }
   };
   
-  useEffect(() => {
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-    }
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging, dragStart]);
-
   return (
     <div style={{ position: isStartScreen ? 'relative' : 'relative' }}>
       {/* Sound Controls 
@@ -400,8 +359,9 @@ useEffect(() => {
       </div>*/}
 
     <div 
-      ref={buttonRef} 
+      ref={componentRef} 
       onMouseDown={handleMouseDown}
+      onTouchStart={handleTouchStart}
       onClick={handleSpawnCharacter}
       className={`buttonStart`} 
       style={{

@@ -22,7 +22,7 @@ const DISAPPEAR_X_RT = 6.5;   // <-- finetune: rt crok disappear position
 
 // Issue 2: Boundary x values that trigger the disappear state
 const BOUNDARY_X_LT = 0.25;    // <-- finetune: lt crok triggers disappear at this x
-const BOUNDARY_X_RT = 6.5;    // <-- finetune: rt crok triggers disappear at this x
+const BOUNDARY_X_RT = 6.25;    // <-- finetune: rt crok triggers disappear at this x
 
 // Issue 3: Shadow x-offset in vw units (positive = right, negative = left)
 // Aligns the shadow sprite with the crok sprite

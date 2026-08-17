@@ -1,21 +1,17 @@
 import { useAtom, useAtomValue } from "jotai";
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import { samplePatternAtom, buttonSampleSelectState } from "./isometricTypes";
 import { checkButtonV3 } from "./images";
-
-interface Position {
-  x: number;
-  y: number;
-}
+import useDraggable from "../hooks/useDraggable";
 
 const SampleSelect: React.FC = () => {
   const [pattern, setPattern] = useAtom(samplePatternAtom);
   const buttonOn = useAtomValue(buttonSampleSelectState);
   
-  const [position, setPosition] = useState<Position>({ x: 100, y: 100 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragOffset, setDragOffset] = useState<Position>({ x: 0, y: 0 });
-  const componentRef = useRef<HTMLDivElement>(null);
+  const { position, isDragging, componentRef, handleMouseDown, handleTouchStart } = useDraggable({
+    initialPosition: { x: 400, y: 50 },
+    offsetMode: 'rect',
+  });
 
   // Handle checkbox state changes (radio behavior - only one checked per row)
   const handleCheckboxChange = (row: 'lt' | 'rt' | 'drown', index: number) => {
@@ -32,43 +28,6 @@ const SampleSelect: React.FC = () => {
     newPattern[row][key] = true;
     setPattern(newPattern);
   };
-
-  // Mouse event handlers for dragging
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (componentRef.current) {
-      const rect = componentRef.current.getBoundingClientRect();
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      });
-      setIsDragging(true);
-    }
-  };
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (isDragging) {
-        setPosition({
-          x: e.clientX - dragOffset.x,
-          y: e.clientY - dragOffset.y
-        });
-      }
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-    };
-
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-    }
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging, dragOffset]);
 
   // Render a row of checkboxes
   const renderRow = (rowKey: 'lt' | 'rt' | 'drown', rowData: typeof pattern.lt) => {
@@ -117,9 +76,12 @@ const SampleSelect: React.FC = () => {
         left: `${position.x}px`,
         top: `${position.y}px`,
         zIndex: isDragging ? 1001 : 1000,
-        
+        touchAction: 'none',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
       }}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleTouchStart}
     >
         
         <div className="space-y-1">

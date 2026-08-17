@@ -1,21 +1,17 @@
 import { useAtom, useAtomValue } from "jotai";
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import { buttonCrokState, newCroksPatternAtom} from "./isometricTypes";
 import {  checkButtonV2 } from "./images";
-
-interface Position {
-  x: number;
-  y: number;
-}
+import useDraggable from "../hooks/useDraggable";
 
 const CrokPattern: React.FC = () => {
   const [pattern, setPattern] = useAtom(newCroksPatternAtom);
   const buttonOn = useAtomValue(buttonCrokState);
   
-  const [position, setPosition] = useState<Position>({ x: 400, y: 400 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragOffset, setDragOffset] = useState<Position>({ x: 0, y: 0 });
-  const componentRef = useRef<HTMLDivElement>(null);
+  const { position, isDragging, componentRef, handleMouseDown, handleTouchStart } = useDraggable({
+    initialPosition: { x: 400, y: 400 },
+    offsetMode: 'rect',
+  });
 
     // Handle checkbox state changes with neighbor auto-unchecking
   const handleCheckboxChange = (row: 'lt' | 'rt', index: number) => {
@@ -74,43 +70,6 @@ const CrokPattern: React.FC = () => {
     setPattern(newPattern);
   };
 
-  // Mouse event handlers for dragging
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (componentRef.current) {
-      const rect = componentRef.current.getBoundingClientRect();
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      });
-      setIsDragging(true);
-    }
-  };
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (isDragging) {
-        setPosition({
-          x: e.clientX - dragOffset.x,
-          y: e.clientY - dragOffset.y
-        });
-      }
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-    };
-
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-    }
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging, dragOffset]);
-
   // Render a row of checkboxes
   const renderRow = (rowKey: 'lt' | 'rt', rowData: typeof pattern.lt) => {
     return (
@@ -163,9 +122,12 @@ const CrokPattern: React.FC = () => {
         left: `${position.x}px`,
         top: `${position.y}px`,
         zIndex: isDragging ? 1003 : 1002,
-        
+        touchAction: 'none',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
       }}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleTouchStart}
     >
         <div className="space-y-1">          
           {renderRow('lt', pattern.lt)}

@@ -1,21 +1,10 @@
 import {useAtom, useAtomValue} from "jotai";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { allowInputState, charAtom, croksAtom, gameEndState, gameOverState } from "./isometricTypes.ts";
+import { useCallback, useEffect, useRef } from "react";
+import { allowInputState, charAtom, croksAtom, gameOverState } from "./isometricTypes.ts";
 import { crokLY, crokRY } from "./constants.ts";
 import { isRidingCrok, getRiddenCrok, isCrokInJumpRange } from "./gameHelpers.ts";
 import { controlButtonsSS } from "./images.ts";
-
- interface EType {
-    clientX: number; 
-    clientY: number; 
-    preventDefault: () => void;
-  }
-
-  interface Position {
-    x: number;
-    y: number;
-}
- 
+import useDraggable from "../hooks/useDraggable";
 
 function Inputs() {
     const [char, setChar] = useAtom(charAtom);
@@ -27,14 +16,12 @@ function Inputs() {
     let animTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 //------------------------------------------------------------
-    const [positionL, setPositionL] = useState<Position>({ x: 300, y: 100 });
-    const [positionR, setPositionR] = useState<Position>({ x: 200, y: 100 });
-    const [positionU, setPositionU] = useState<Position>({ x: 250, y: 50 });
-    const [positionD, setPositionD] = useState<Position>({ x: 250, y: 150 });
+    const leftDrag = useDraggable({ initialPosition: { x: 50, y: 50 }, offsetMode: 'position' });
+    const rightDrag = useDraggable({ initialPosition: { x: 125, y: 100 }, offsetMode: 'position' });
+    const upDrag = useDraggable({ initialPosition: { x: 125, y: 50 }, offsetMode: 'position' });
+    const downDrag = useDraggable({ initialPosition: { x: 50, y: 100 }, offsetMode: 'position' });
 
-    const [isDragging, setIsDragging] = useState<string | null>(null);
-    const [dragStart, setDragStart] = useState<Position>({ x: 0, y: 0 });
-    // const buttonRef = useRef(null);
+    const isDragging = leftDrag.isDragging || rightDrag.isDragging || upDrag.isDragging || downDrag.isDragging;
 
 const handleButtons = useCallback((direction:string) => {
     if (gameOver || !allowInput) {return;}
@@ -208,49 +195,6 @@ const handleButtons = useCallback((direction:string) => {
 
 }, [char, gameOver, allowInput, setChar, croks]); 
 
-  // generic drag handlers
-const handleMouseDown = useCallback((e:EType, buttonType:string) =>{
-    setIsDragging(buttonType);
-    const currentPosition = buttonType === 'left'? positionL:
-                            buttonType === 'right'? positionR:
-                            buttonType === 'up'? positionU: positionD;
-    
-    setDragStart({
-        x:e.clientX - currentPosition.x,
-        y:e.clientY - currentPosition.y
-    });
-    e.preventDefault();
-
-}, [positionL, positionD, positionU, positionD]);
- 
-const handleMouseMove = useCallback((e:MouseEvent)=>{
-    if(!isDragging) return;
-
-    const newPosition = {
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y
-    };
-
-    switch(isDragging) {
-        case 'left':
-            setPositionL(newPosition);
-            break;
-        case 'right':
-            setPositionR(newPosition);
-            break;
-        case 'up':
-            setPositionU(newPosition);
-            break;
-        case 'down':
-            setPositionD(newPosition);
-            break;        
-    }
-}, [isDragging, dragStart]);
-
-const handleMouseUp = useCallback(() =>{
-    setIsDragging(null);
-}, []);
-
   // Click handlers for movement
 const handleButtonClick = useCallback((direction: string, e: React.MouseEvent) =>
  {  if (!isDragging) {
@@ -278,18 +222,6 @@ const keyPressHandler = useCallback((e:KeyboardEvent): void =>{
     }
 }, [handleButtons]);
 
-//event listeners setup
-useEffect(() =>{
-    if(isDragging){
-        document.addEventListener('mousemove', handleMouseMove);
-        document.addEventListener('mouseup', handleMouseUp);
-    }
-    return ()=>{
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
-    };
-}, [isDragging, handleMouseMove, handleMouseUp])
-
 useEffect(() =>{
     window.addEventListener("keydown", keyPressHandler);
     return() => {
@@ -311,151 +243,60 @@ return (
        className={`controlButtons left`}
        style={{ 
         backgroundImage: `url(${controlButtonsSS})`,
-        left: `${positionL.x}px`,
-        top:`${positionL.y}px`,
+        left: `${leftDrag.position.x}px`,
+        top:`${leftDrag.position.y}px`,
         cursor: isDragging ? 'grabbing' : 'grab',
         transition: isDragging ? 'none' : 'box-shadow 0.2s ease', 
         }}
-       onMouseDown={(e) => handleMouseDown(e as any, 'left')}
+       ref={leftDrag.componentRef}
+       onMouseDown={leftDrag.handleMouseDown}
+       onTouchStart={leftDrag.handleTouchStart}
        onClick={(e) => handleButtonClick('left', e)}
        ></div>
        <div
        className={`controlButtons right`}
        style={{
        backgroundImage: `url(${controlButtonsSS})`,
-       left: `${positionR.x}px`, 
-       top:`${positionR.y}px`,
+       left: `${rightDrag.position.x}px`, 
+       top:`${rightDrag.position.y}px`,
        cursor: isDragging ? 'grabbing' : 'grab',
        transition: isDragging ? 'none' : 'box-shadow 0.2s ease',
        }}
-       onMouseDown={(e) => handleMouseDown(e as any, 'right')}
+       ref={rightDrag.componentRef}
+       onMouseDown={rightDrag.handleMouseDown}
+       onTouchStart={rightDrag.handleTouchStart}
        onClick={(e) => handleButtonClick('right', e)}
        ></div>
        <div
        className={`controlButtons up`}
        style={{
        backgroundImage: `url(${controlButtonsSS})`, 
-       left: `${positionU.x}px`, 
-       top:`${positionU.y}px`,
+       left: `${upDrag.position.x}px`, 
+       top:`${upDrag.position.y}px`,
        cursor: isDragging ? 'grabbing' : 'grab',
        transition: isDragging ? 'none' : 'box-shadow 0.2s ease', 
        }}
-       onMouseDown={(e) => handleMouseDown(e as any, 'up')}
+       ref={upDrag.componentRef}
+       onMouseDown={upDrag.handleMouseDown}
+       onTouchStart={upDrag.handleTouchStart}
        onClick={(e) => handleButtonClick('up', e)}
        ></div>
        <div
        className={`controlButtons down`}
        style={{
        backgroundImage: `url(${controlButtonsSS})`, 
-       left: `${positionD.x}px`, 
-       top:`${positionD.y}px`, 
+       left: `${downDrag.position.x}px`, 
+       top:`${downDrag.position.y}px`, 
        cursor: isDragging ? 'grabbing' : 'grab',
        transition: isDragging ? 'none' : 'box-shadow 0.2s ease',
        }}
-       onMouseDown={(e) => handleMouseDown(e as any, 'down')}
+       ref={downDrag.componentRef}
+       onMouseDown={downDrag.handleMouseDown}
+       onTouchStart={downDrag.handleTouchStart}
        onClick={(e) => handleButtonClick('down', e)}
        ></div>
     </div>
 )
-//-------------------------------------------------------------
-
-    // useEffect(()=>{
-    //     return ()=>{
-    //         if(inputTimer.current) clearTimeout(inputTimer.current);
-    //         if(animTimer.current) clearTimeout(animTimer.current);
-    //     };
-    // },[]);
-
-    // const keyPressHandler = useCallback((e:KeyboardEvent): void => {
-    //     e.preventDefault();
-    //     if (gameOver || !allowInput) {
-    //         return;
-    //     }
-
-    //     let updatedChar = {...char, anim: true}
-
-
-    //     if (e.key === "ArrowLeft") {
-    //         updatedChar = {
-    //             ...updatedChar,
-    //             x: char.x > 0 ? char.x - .25 : char.x,
-               
-    //             dir: "lt", 
-                   
-    //         };
-    //     } else if (e.key === "ArrowRight") {
-    //         updatedChar = {
-    //             ...updatedChar,
-    //             x: char.x < 7 ? char.x + .25 : 7,
-                
-    //             dir: "rt", 
-                   
-    //         };
-    //     } else if (e.key === "ArrowUp") {
-    //         updatedChar = {
-    //             ...updatedChar,
-               
-    //             y: char.y > 0 ? char.y - .25 : char.y,
-    //             dir: "fw", 
-                  
-    //         };
-    //     } else if (e.key === "ArrowDown") {
-    //         updatedChar = {
-    //             ...updatedChar,
-                
-    //             y: char.y < 6.75 ? char.y + .25 : char.y,
-    //             dir: "bw", 
-                  
-    //         };
-    //     } else if (e.key === "ArrowUp" && isRidingCrok(char, croks)) {
-    //         updatedChar = {
-    //             ...updatedChar,
-                
-    //             y: char.y > 0 ? char.y - 1 : char.y,
-    //             dir: "fw", 
-                  
-    //         };
-    //     } else if (e.key === "ArrowDown" && isRidingCrok(char, croks)) {
-    //         updatedChar = {
-    //             ...updatedChar,
-               
-    //             y: char.y < 6.75 ? char.y + 1 : char.y,
-    //             dir: "bw", 
-                 
-    //         };
-    //     }
-
-    //     setChar(updatedChar);
-
-    //     // Set animation to false after 600ms
-    //         if (animTimer.current) clearTimeout(animTimer.current);
-       
-    //         animTimer.current = setTimeout(() => {
-    //         setChar(prevChar => ({ ...prevChar, anim: false }));
-    //         }, 600);
-      
-
-    //     // Handle input delay
-    //     setAllowInput(false);
-
-    //     if (inputTimer.current) clearTimeout(inputTimer.current);
-    //     inputTimer.current = setTimeout(() => {
-    //         setAllowInput(true);
-    //         }, 350);
-       
-
-        
-
-    // },[char, gameOver,allowInput,setChar]);
-
-    // useEffect(()=>{
-    //     window.addEventListener("keydown", keyPressHandler);
-    //     return () =>{
-    //         window.removeEventListener("keydown", keyPressHandler);
-    //     };
-    // },[keyPressHandler]);
-
-    // return null;
 }
 
 export default Inputs;
