@@ -373,6 +373,12 @@ body {
   user-select: none;
 }
 
+.buttonStart.disabled {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+  pointer-events: none;
+}
+
 .controlButtons {
   position: absolute;
   width: 8vw;

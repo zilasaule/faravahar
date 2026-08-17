@@ -32,7 +32,7 @@ import crokLandSound from "../assets/isometric/sound/s015crokLandSound.wav";
 const POOL_SIZE = 5;
 
 
-function buttonStart({ onStart }: { onStart?: () => void }) {
+function buttonStart({ onStart, ready = true }: { onStart?: () => void; ready?: boolean }) {
   const [, setChar] = useAtom(charAtom);
   const [, setGameOver] = useAtom(gameOverState);
   const { position, isDragging, componentRef, handleMouseDown, handleTouchStart } = useDraggable({
@@ -300,7 +300,9 @@ useEffect(() => {
 
 
   const handleSpawnCharacter = () => {
-    if (!isDragging) {
+    if (!ready || isDragging) {
+      return;
+    }
       setChar({
         x: 3.25,
         y: 6.75,
@@ -323,7 +325,6 @@ useEffect(() => {
       if (onStart) {
         onStart();
       }
-    }
   };
   
   return (
@@ -363,16 +364,16 @@ useEffect(() => {
       onMouseDown={handleMouseDown}
       onTouchStart={handleTouchStart}
       onClick={handleSpawnCharacter}
-      className={`buttonStart`} 
+      className={`buttonStart ${ready ? '' : 'disabled'}`} 
       style={{
         position: isStartScreen ? 'relative' : 'absolute',
         left: isStartScreen ? 'auto' : `${position.x}px`,
         top: isStartScreen ? 'auto' : `${position.y}px`,
-        cursor: isDragging ? 'grabbing' : 'grab',
+        cursor: isDragging ? 'grabbing' : (ready ? 'grab' : 'not-allowed'),
         transition: isDragging ? 'none' : 'box-shadow 0.2s ease',
         backgroundImage: `url(${farButton})`,
        }}
-      ></div>
+        ></div>
       </div>
   )
 
