@@ -3,7 +3,7 @@ import { getAuth } from "firebase/auth";
 
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCRCwhd4fzn_xQl-UaBM3W-YnRKDhRt66U",
+  apiKey: "",
 
   authDomain: "the-first-book.firebaseapp.com",
 
